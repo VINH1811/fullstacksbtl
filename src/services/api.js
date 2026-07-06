@@ -88,4 +88,8 @@ export const payrollService = {
   updatePolicy: (payload) => payrollApi.put('/api/payroll-policy', payload),
   summary: (id) => payrollApi.get(`/api/reports/payroll/${id}/summary`),
   downloadCsv: (id) => payrollApi.get(`/api/reports/payroll/${id}/csv`, { responseType: 'blob' }),
+  downloadPdf: (id, departmentId) => payrollApi.get(`/api/reports/payroll/${id}/pdf`, { params: { departmentId: departmentId || undefined }, responseType: 'blob' }),
+  downloadXlsx: (id, departmentId) => payrollApi.get(`/api/reports/payroll/${id}/xlsx`, { params: { departmentId: departmentId || undefined }, responseType: 'blob' }),
+  myPayslipPdf: (monthYear) => payrollApi.get(`/api/payslips/mine/${monthYear}/pdf`, { responseType: 'blob' }),
+  sendPayslips: (id, payload) => payrollApi.post(`/api/payroll-periods/${id}/send-payslips`, payload),
 }
