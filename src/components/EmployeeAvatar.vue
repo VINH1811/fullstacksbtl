@@ -1,0 +1,2 @@
+<template><a-avatar :size="size" :src="src" :style="{ background: gradient }">{{ initials(name) }}</a-avatar></template>
+<script setup>import { computed } from 'vue'; import { initials } from '../utils/helpers'; const props=defineProps({name:String,src:String,size:{type:Number,default:42}}); const gradients=['linear-gradient(135deg,#246bfe,#7549f2)','linear-gradient(135deg,#00a88f,#21c47b)','linear-gradient(135deg,#f97316,#f43f5e)','linear-gradient(135deg,#0ea5e9,#246bfe)']; const gradient=computed(()=>gradients[(props.name||'').length%gradients.length])</script>
