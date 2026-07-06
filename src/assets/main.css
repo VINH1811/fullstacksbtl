@@ -649,3 +649,8 @@
 .dept-pay-net strong{font-family:Manrope,sans-serif;font-size:15px}
 .dept-pay-net small{margin-top:2px;color:var(--muted);font-size:10px}
 @media (max-width:860px){.dept-pay-list>button{grid-template-columns:1fr auto;gap:6px 12px}.dept-pay-bar{grid-column:1/-1;order:9}.dept-pay-extras{display:none}}
+
+/* Footer CTA buttons: compact fixed height, no flex-stretch */
+.footer-v9 .footer-v9-cta{display:block}
+.footer-v9-actions{align-items:center;flex-wrap:wrap}
+.footer-v9-actions .primary-cta,.footer-v9-actions .footer-ghost-link{height:46px;min-height:0;padding:0 24px;border-radius:12px;font-size:13.5px;white-space:nowrap}
