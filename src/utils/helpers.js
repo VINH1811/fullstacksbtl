@@ -12,9 +12,26 @@ export function errorMessage(error, fallback = 'Không thể hoàn tất thao t�
   const data = error?.response?.data
   if (typeof data === 'string') return data
   if (data?.message) return data.message
+  // ValidationProblemDetails của ASP.NET Core: { title, errors: { Field: [msg, ...] } }
+  // Hiển thị chi tiết từng trường thay vì title chung chung "One or more validation errors occurred."
+  if (data?.errors && typeof data.errors === 'object') {
+    const details = Object.entries(data.errors)
+      .flatMap(([field, messages]) => (Array.isArray(messages) ? messages : [messages]).map((m) => fieldLabel(field, m)))
+      .filter(Boolean)
+    if (details.length) return details.join(' ')
+  }
   if (data?.title) return data.title
   if (Array.isArray(data)) return data.map((x) => x.description || x.code || String(x)).join(', ')
   return error?.message || fallback
+}
+function fieldLabel(field, raw) {
+  const names = { Code: 'Mã', Name: 'Tên', Kind: 'Loại', Email: 'Email', PhoneNumber: 'Số điện thoại', FullName: 'Họ tên', Reason: 'Lý do', NewPassword: 'Mật khẩu mới', Password: 'Mật khẩu' }
+  const label = names[field] || field
+  const msg = String(raw)
+  if (/maximum length of '?(\d+)/i.test(msg)) return `${label} vượt quá ${msg.match(/'?(\d+)/)[1]} ký tự.`
+  if (/required|is required|must not be empty/i.test(msg)) return `${label} không được để trống.`
+  if (/could not be converted|is not valid|invalid/i.test(msg)) return `${label} không hợp lệ.`
+  return field && field !== '$' ? `${label}: ${msg}` : msg
 }
 export const statusLabel = (status) => ({
   Active: 'Đang làm việc', Former: 'Cựu nhân viên', Pending: 'Chờ duyệt', ManagerApproved: 'Chờ Admin', Approved: 'Đã duyệt', Rejected: 'Từ chối',

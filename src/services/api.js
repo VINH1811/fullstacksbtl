@@ -1,5 +1,14 @@
 import { attendanceApi, hrApi, payrollApi } from '../api/http'
 
+// Ô <input type="time"> trả về "HH:mm", nhưng backend kiểu TimeOnly (.NET)
+// yêu cầu "HH:mm:ss". Bổ sung ":00" để tránh lỗi "One or more validation errors occurred".
+const withSeconds = (value) => (typeof value === 'string' && /^\d{2}:\d{2}$/.test(value) ? `${value}:00` : value)
+const normalizeTimes = (payload, keys = ['startTime', 'endTime']) => {
+  const result = { ...payload }
+  for (const key of keys) if (key in result) result[key] = withSeconds(result[key])
+  return result
+}
+
 export const hrService = {
   health: () => hrApi.get('/api/health'),
   login: (payload) => hrApi.post('/api/auth/login', payload),
@@ -51,11 +60,11 @@ export const attendanceService = {
   decideLeave: (id, payload) => attendanceApi.post(`/api/leave-requests/${id}/decision`, payload),
   myOvertime: () => attendanceApi.get('/api/overtime/mine'),
   departmentOvertime: (departmentId) => attendanceApi.get(`/api/overtime/department/${departmentId}`),
-  createOvertime: (payload) => attendanceApi.post('/api/overtime', payload),
+  createOvertime: (payload) => attendanceApi.post('/api/overtime', normalizeTimes(payload)),
   decideOvertime: (id, payload) => attendanceApi.post(`/api/overtime/${id}/decision`, payload),
   myMeetings: () => attendanceApi.get('/api/meetings/mine'),
   meeting: (id) => attendanceApi.get(`/api/meetings/${id}`),
-  createMeeting: (payload) => attendanceApi.post('/api/meetings', payload),
+  createMeeting: (payload) => attendanceApi.post('/api/meetings', normalizeTimes(payload)),
   respondMeeting: (id, payload) => attendanceApi.post(`/api/meetings/${id}/response`, payload),
   decideMeetingParticipant: (id, payload) => attendanceApi.post(`/api/meetings/participants/${id}/decision`, payload),
   notifications: (unreadOnly = false, take = 50) => attendanceApi.get('/api/notifications/mine', { params: { unreadOnly, take } }),
